@@ -1,0 +1,91 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Rust: Build (Debug)",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["build"],
+      "options": { "cwd": "${workspaceFolder}/rust" },
+      "group": "build",
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "Rust: Build (Release)",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["build", "--release"],
+      "options": { "cwd": "${workspaceFolder}/rust" },
+      "group": "build",
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "Rust: Test",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["test"],
+      "options": { "cwd": "${workspaceFolder}/rust" },
+      "group": "test",
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "Rust: Build + Copy DLL (Windows)",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/build_rust.ps1"],
+      "group": "build",
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "Rust: Build Android (cargo-ndk)",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/build_rust.ps1", "-Android"],
+      "group": "build",
+      "problemMatcher": ["$rustc"]
+    },
+    {
+      "label": "Flutter: Pub Get",
+      "type": "shell",
+      "command": "flutter",
+      "args": ["pub", "get"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Flutter: Run (Windows)",
+      "type": "shell",
+      "command": "flutter",
+      "args": ["run", "-d", "windows"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["Rust: Build + Copy DLL (Windows)"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Flutter: Run (Android)",
+      "type": "shell",
+      "command": "flutter",
+      "args": ["run", "-d", "android"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["Rust: Build Android (cargo-ndk)"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Full: Build & Run (Windows)",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/build_and_run.ps1"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Clean: All",
+      "type": "shell",
+      "command": "cd ${workspaceFolder}/rust; cargo clean; cd ${workspaceFolder}; flutter clean",
+      "problemMatcher": []
+    }
+  ]
+}

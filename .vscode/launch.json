@@ -1,0 +1,47 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug (Windows)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "windows",
+      "preLaunchTask": "Rust: Build + Copy DLL (Windows)",
+      "args": []
+    },
+    {
+      "name": "Debug (Android)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "android",
+      "preLaunchTask": "Rust: Build Android (cargo-ndk)",
+      "args": []
+    },
+    {
+      "name": "Debug (Chrome)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "args": []
+    },
+    {
+      "name": "Profile (Windows)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "windows",
+      "flutterMode": "profile",
+      "preLaunchTask": "Rust: Build + Copy DLL (Windows)",
+      "args": []
+    },
+    {
+      "name": "Debug (Attach)",
+      "type": "dart",
+      "request": "attach"
+    }
+  ],
+  "compounds": []
+}

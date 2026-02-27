@@ -1,0 +1,24 @@
+{
+    "dart.flutterSdkPath": null,
+    "dart.debugExternalPackageLibraries": false,
+    "dart.debugSdkLibraries": false,
+
+    "rust-analyzer.linkedProjects": ["rust/Cargo.toml"],
+
+    "chat.tools.terminal.autoApprove": {
+        "flutter": true,
+        "cargo build": true,
+        "winget": true,
+        "where.exe": true,
+        "Test-Path": true,
+        "cargo test": true,
+        "/^powershell -ExecutionPolicy Bypass -File \\.\\\\scripts\\\\build_rust\\.ps1 2>&1$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -ExecutionPolicy Bypass -File c:\\\\Users\\\\nicol\\\\source\\\\repos\\\\poi_reminder\\\\scripts\\\\build_rust\\.ps1 2>&1$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}
