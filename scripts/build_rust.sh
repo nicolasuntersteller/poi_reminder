@@ -13,6 +13,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 RUST_DIR="$PROJECT_ROOT/rust"
+BUILD_ROOT="$(cd "$PROJECT_ROOT/../.." && pwd)/build/poi_reminder"
 
 RELEASE=false
 ANDROID=false
@@ -45,8 +46,10 @@ build_host() {
   cargo build $CARGO_FLAGS
 
   if [[ "$OSTYPE" == "linux-gnu"* ]]; then
-    SRC="$RUST_DIR/target/$PROFILE/libpoi_reminder_core.so"
-    DEST="$PROJECT_ROOT/linux/runner/"
+    # .cargo/config.toml redirects target-dir to $BUILD_ROOT/rust/
+    SRC="$BUILD_ROOT/rust/$PROFILE/libpoi_reminder_core.so"
+    DEST="$BUILD_ROOT/native/linux/"
+    mkdir -p "$DEST"
     cp "$SRC" "$DEST"
     echo "  Copied .so -> $DEST"
 
@@ -59,8 +62,9 @@ build_host() {
     fi
 
   elif [[ "$OSTYPE" == "darwin"* ]]; then
-    SRC="$RUST_DIR/target/$PROFILE/libpoi_reminder_core.dylib"
-    DEST="$PROJECT_ROOT/macos/Runner/"
+    SRC="$BUILD_ROOT/rust/$PROFILE/libpoi_reminder_core.dylib"
+    DEST="$BUILD_ROOT/native/macos/"
+    mkdir -p "$DEST"
     cp "$SRC" "$DEST"
     echo "  Copied .dylib -> $DEST"
   fi
@@ -108,11 +112,12 @@ build_ios() {
   cargo build $CARGO_FLAGS --target aarch64-apple-ios
   cargo build $CARGO_FLAGS --target aarch64-apple-ios-sim
 
-  # Create a universal static lib
-  DEVICE_LIB="$RUST_DIR/target/aarch64-apple-ios/$PROFILE/libpoi_reminder_core.a"
-  SIM_LIB="$RUST_DIR/target/aarch64-apple-ios-sim/$PROFILE/libpoi_reminder_core.a"
-  DEST="$PROJECT_ROOT/ios/Runner/libpoi_reminder_core.a"
+  # .cargo/config.toml redirects target-dir to $BUILD_ROOT/rust/
+  DEVICE_LIB="$BUILD_ROOT/rust/aarch64-apple-ios/$PROFILE/libpoi_reminder_core.a"
+  SIM_LIB="$BUILD_ROOT/rust/aarch64-apple-ios-sim/$PROFILE/libpoi_reminder_core.a"
+  DEST="$BUILD_ROOT/native/ios/libpoi_reminder_core.a"
 
+  mkdir -p "$(dirname "$DEST")"
   cp "$DEVICE_LIB" "$DEST"
   echo "  Copied static lib -> $DEST"
   echo "  (For simulator, use: $SIM_LIB)"

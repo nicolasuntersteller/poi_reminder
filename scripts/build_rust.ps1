@@ -18,6 +18,10 @@ if (-not (Test-Path "$ProjectRoot\rust\Cargo.toml")) {
     $ProjectRoot = $PSScriptRoot  # fallback: script at repo root
 }
 $RustDir = Join-Path $ProjectRoot "rust"
+$BuildRoot = (Resolve-Path (Join-Path $ProjectRoot "..\..\build\poi_reminder") -ErrorAction SilentlyContinue)?.Path
+if (-not $BuildRoot) {
+    $BuildRoot = [IO.Path]::GetFullPath((Join-Path $ProjectRoot "..\..\build\poi_reminder"))
+}
 
 # Ensure cargo is in PATH (default rustup install location)
 $cargoDir = Join-Path $env:USERPROFILE ".cargo\bin"
@@ -42,14 +46,16 @@ function Build-Windows {
     Pop-Location
 
     $profile = if ($Release) { "release" } else { "debug" }
-    $src = Join-Path $RustDir "target\$profile\poi_reminder_core.dll"
+    # .cargo/config.toml redirects target-dir to $BuildRoot/rust/
+    $src = Join-Path $BuildRoot "rust\$profile\poi_reminder_core.dll"
 
     if (-not (Test-Path $src)) { throw "DLL not found at $src" }
 
-    # Copy into windows/ runner dir so CMake INSTALL picks it up
-    $winDest = Join-Path $ProjectRoot "windows\runner"
-    Copy-Item $src $winDest -Force
-    Write-Host "  Copied DLL -> $winDest" -ForegroundColor Green
+    # Stage the DLL in $BuildRoot/native/windows/ (keeps source dirs clean)
+    $nativeDest = Join-Path $BuildRoot "native\windows"
+    New-Item -ItemType Directory -Path $nativeDest -Force | Out-Null
+    Copy-Item $src $nativeDest -Force
+    Write-Host "  Copied DLL -> $nativeDest" -ForegroundColor Green
 
     # Also ensure it ends up next to the Flutter exe at build time
     $buildBundle = Join-Path $ProjectRoot "build\windows\x64\runner\Debug"
@@ -87,13 +93,15 @@ function Build-Android {
     $buildArgs = @()
     if ($Release) { $buildArgs += "--release" }
 
+    # cargo-ndk outputs .so files into jniLibs (required by Android Gradle plugin)
+    $jniLibsDir = Join-Path $ProjectRoot "android\app\src\main\jniLibs"
     Push-Location $RustDir
-    cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -t x86 -o ..\android\app\src\main\jniLibs @buildArgs build
+    cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -t x86 -o $jniLibsDir @buildArgs build
     if ($LASTEXITCODE -ne 0) { Pop-Location; throw "cargo ndk build failed." }
     Pop-Location
 
     Write-Step "Android .so libraries installed into android/app/src/main/jniLibs/"
-    Get-ChildItem -Recurse (Join-Path $ProjectRoot "android\app\src\main\jniLibs") -Filter "*.so" |
+    Get-ChildItem -Recurse $jniLibsDir -Filter "*.so" |
         ForEach-Object { Write-Host "  $_" -ForegroundColor Green }
 }
 

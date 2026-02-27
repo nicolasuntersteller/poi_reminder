@@ -108,9 +108,9 @@ install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 
 # === Rust native library (poi_reminder_core) ===
-# The DLL is built by scripts/build_rust.ps1 and placed in windows/runner/.
+# The DLL is built by scripts/build_rust.ps1 and staged outside the source tree.
 # We install it next to the Flutter executable so dart:ffi can load it.
-set(RUST_DLL "${CMAKE_CURRENT_SOURCE_DIR}/runner/poi_reminder_core.dll")
+set(RUST_DLL "${CMAKE_CURRENT_SOURCE_DIR}/../../../build/poi_reminder/native/windows/poi_reminder_core.dll")
 if(EXISTS ${RUST_DLL})
   install(FILES ${RUST_DLL}
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
